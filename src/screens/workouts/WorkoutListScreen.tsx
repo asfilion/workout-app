@@ -94,8 +94,11 @@ export default function WorkoutListScreen({ navigation }: Props) {
     if (!activeSession) return false;
     Alert.alert(
       'Active Session',
-      'You have an active workout session. End it before starting a new one.',
-      [{ text: 'OK' }]
+      `"${activeSession.workoutNameSnapshot}" is still in progress. Resume it to end or cancel it before starting a new one.`,
+      [
+        { text: 'Not Now', style: 'cancel' },
+        { text: 'Resume', onPress: goToActiveSession },
+      ]
     );
     return true;
   }
@@ -145,6 +148,21 @@ export default function WorkoutListScreen({ navigation }: Props) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
+      {/* Any active session must be reachable from here: a quick or anytime
+          workout never shows under Today, and without this it could only be
+          left by finding a Resume button that does not exist. */}
+      {activeSession && (
+        <TouchableOpacity style={styles.activeBanner} onPress={goToActiveSession}>
+          <View style={styles.todayInfo}>
+            <Text style={styles.activeBannerLabel}>Workout in progress</Text>
+            <Text style={styles.activeBannerName}>{activeSession.workoutNameSnapshot}</Text>
+          </View>
+          <View style={[styles.startBtn, styles.resumeBtn]}>
+            <Text style={styles.startBtnText}>Resume</Text>
+          </View>
+        </TouchableOpacity>
+      )}
+
       <TouchableOpacity style={styles.quickBtn} onPress={handleQuickWorkout}>
         <Text style={styles.quickBtnText}>Start a Quick Workout</Text>
         <Text style={styles.quickBtnSub}>No plan — add exercises as you go</Text>
@@ -303,6 +321,30 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     padding: 16,
+  },
+  activeBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#34C759',
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    marginBottom: 16,
+  },
+  activeBannerLabel: {
+    fontSize: 12,
+    color: '#34C759',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  activeBannerName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    marginTop: 2,
   },
   quickBtn: {
     backgroundColor: '#fff',
